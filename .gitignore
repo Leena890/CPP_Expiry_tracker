@@ -1,0 +1,19 @@
+*.env
+*.venv
+venv/
+Venv/
+VENV/
+__pycache__/
+.env
+*.pyc
+build/
+dist/
+*.egg-info/
+# Ignore zip files
+*.zip
+
+# Ignore Terraform configuration and state files
+.terraform/
+*.tfstate
+*.tfstate.backup
+.terraform.lock.hcl

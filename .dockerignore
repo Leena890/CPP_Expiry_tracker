@@ -1,0 +1,5 @@
+venv/
+.git/
+.terraform/
+*.tfstate
+*.tfstate.backup

@@ -1,0 +1,45 @@
+name: Expiry Tracker CI/CD
+#Flow of the application:
+#1. Code is pushed to the main branch.
+
+on:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  security_scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      - name: Install Bandit
+        run: pip install bandit
+
+      - name: Run Bandit Security Scan
+        # This scans your code and only fails on high-severity issues
+        run: bandit -r . -ll -x .env,venv/
+
+  deploy:
+    needs: security_scan  # This ensures deployment ONLY happens if the scan passes
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Deploy to EC2
+        uses: appleboy/ssh-action@master
+        with:
+          host: 98.95.210.188
+          username: ec2-user
+          key: ${{ secrets.EXPIRYTRACKER_EC2_SSH_KEY }}
+          script: |
+            cd ~/CPP_Expiry_tracker
+            git pull origin main
+            chmod +x lib/send_sns_report.py
+            sudo systemctl restart streamlit
